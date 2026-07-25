@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaVoice — AI Voice Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-deep: #04060f;
+      --card: #0b1220;
+      --card-2: #0f1526;
+      --accent: #6d5df6;
+      --glow: #8b5cf6;
+      --text: #ffffff;
+      --muted: #b0b7c3;
+      --dim: #6b7280;
+      --line: rgba(255, 255, 255, 0.07);
+      --line-soft: rgba(255, 255, 255, 0.045);
+      --sidebar-w: 297px;
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-sm: 12px;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .shell { display: flex; min-height: 100vh; }
+
+    /* ─────────────────────────── Sidebar ─────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex: 0 0 var(--sidebar-w);
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, #07080f, #05060d);
+      padding: 26px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; padding-left: 4px; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: #7c8496; }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 15px;
+      padding: 13px 16px;
+      border-radius: var(--r-md);
+      color: #a9b0be;
+      font-size: 16px; font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 160ms ease, color 160ms ease;
+      width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.035); color: #dfe3ea; }
+    .nav-item[aria-current="page"] {
+      color: #fff;
+      background: linear-gradient(95deg, rgba(109, 93, 246, 0.32), rgba(109, 93, 246, 0.07));
+      border-color: rgba(139, 92, 246, 0.28);
+      box-shadow: 0 6px 22px -12px rgba(109, 93, 246, 0.9);
+    }
+    .nav-item svg { flex: 0 0 auto; }
+
+    .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.13em;
+      color: var(--dim); text-transform: uppercase; padding-left: 6px;
+    }
+
+    .status-row { display: flex; align-items: center; gap: 11px; padding: 7px 6px; font-size: 14.5px; }
+    .status-row.muted { color: #cfd4dd; }
+    .icon-wrap { width: 22px; height: 22px; display: grid; place-items: center; flex: 0 0 22px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: #6b7280; transition: background 0.3s, box-shadow 0.3s; }
+
+    .dot.green { background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.75); }
+    .dot.blue { background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.7); }
+    .dot.purple { background: #8b5cf6; box-shadow: 0 0 10px rgba(139, 92, 246, 0.8); }
+    .dot.yellow { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.75); }
+    .dot.red { background: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.75); }
+
+    .divider { height: 1px; background: var(--line); }
+
+    .account {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px; border-radius: 16px; width: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer; text-align: left;
+    }
+    .account:hover {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.06) 100%);
+      border-color: rgba(139, 92, 246, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.2);
+    }
+    .account-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      display: grid; place-items: center; flex: 0 0 42px;
+      color: #c4b5fd;
+    }
+    .account-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; flex: 1; min-width: 0; }
+    .account-info .label {
+      font-size: 14.5px; font-weight: 600; color: #f8fafc;
+      display: flex; align-items: center; gap: 6px; letter-spacing: -0.01em;
+    }
+    .account-info .mail {
+      font-size: 12.5px; color: #94a3b8; font-weight: 400;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+      margin-top: 2px;
+    }
+    .account .chev {
+      flex: 0 0 auto; color: #64748b;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .account:hover .chev { color: #f8fafc; transform: translateX(3px); }
+
+    /* ─────────────────────────── Main ─────────────────────────── */
+    .main { flex: 1; min-width: 0; padding: 40px 52px 34px; background: var(--bg-deep); overflow-y: auto; max-height: 100vh; }
+
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+    .greeting { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+    .greeting .wave-emoji { display: inline-block; }
+    .subgreet { margin: 9px 0 0; font-size: 16px; color: #9aa3b2; }
+
+    .settings-btn {
+      display: flex; align-items: center; gap: 11px;
+      padding: 13px 20px; border-radius: var(--r-md);
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+      font-size: 15px; font-weight: 500; transition: background 0.2s, border-color 0.2s;
+    }
+    .settings-btn:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(139, 92, 246, 0.4); }
+    .settings-btn .dot { width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 8px var(--glow); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line-soft);
+      border-radius: 22px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 28px; position: relative; overflow: hidden;
+      padding: 56px 24px 44px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(680px 320px at 50% 42%, rgba(109, 93, 246, 0.13), transparent 70%);
+      pointer-events: none;
+    }
+
+    .orb-stage { position: relative; width: 100%; display: grid; place-items: center; padding: 18px 0 26px; }
+
+    .waves { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .waves svg {
+      width: min(1180px, 100%); height: 220px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+    }
+    .wave-path { fill: none; stroke-linecap: round; animation: drift 9s linear infinite; }
+    .wave-path.w2 { animation-duration: 13s; animation-direction: reverse; }
+    .wave-path.w3 { animation-duration: 17s; }
+    .wave-path.w4 { animation-duration: 11s; animation-direction: reverse; }
+    @keyframes drift { to { transform: translateX(-200px); } }
+
+    .orb {
+      position: relative; width: 186px; height: 186px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: conic-gradient(from 210deg, #4f46e5, #8b5cf6, #a855f7, #6d5df6, #4f46e5);
+      padding: 3px;
+      box-shadow: 0 0 52px rgba(139, 92, 246, 0.42), 0 0 128px rgba(109, 93, 246, 0.22);
+      transition: box-shadow 150ms ease, transform 100ms ease;
+      animation: breathe 4.6s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .orb-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, rgba(109, 93, 246, 0.34), rgba(8, 12, 24, 0.97) 72%);
+      display: grid; place-items: center;
+    }
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 52px rgba(139, 92, 246, 0.4), 0 0 128px rgba(109, 93, 246, 0.2); }
+      50% { box-shadow: 0 0 74px rgba(139, 92, 246, 0.62), 0 0 168px rgba(109, 93, 246, 0.32); }
+    }
+
+    /* Voice states */
+    .orb[data-state="listening"] { animation: pulse-listen 1.15s ease-in-out infinite; background: conic-gradient(from 210deg, #16a34a, #4ade80, #22d3ee, #22c55e, #16a34a); }
+    @keyframes pulse-listen {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(34, 197, 94, 0.4), 0 0 140px rgba(34, 197, 94, 0.16); }
+      50% { transform: scale(1.045); box-shadow: 0 0 92px rgba(34, 197, 94, 0.6), 0 0 190px rgba(34, 197, 94, 0.26); }
+    }
+    .orb[data-state="thinking"] { background: conic-gradient(from 0deg, #6d5df6, #a855f7, #22d3ee, #6d5df6); animation: spin 2.4s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .orb[data-state="thinking"] .orb-inner { transform: none; }
+    .orb[data-state="speaking"] { animation: speak 0.55s ease-in-out infinite alternate; background: conic-gradient(from 210deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6); }
+    @keyframes speak {
+      from { transform: scale(1); box-shadow: 0 0 60px rgba(139, 92, 246, 0.45); }
+      to { transform: scale(1.08); box-shadow: 0 0 118px rgba(236, 72, 153, 0.75); }
+    }
+    .orb[data-state="interrupted"] { background: conic-gradient(from 210deg, #f59e0b, #fbbf24, #f59e0b); animation: none; }
+    .orb[data-state="error"] { background: conic-gradient(from 210deg, #dc2626, #f87171, #dc2626); animation: none; }
+
+    .hero h2 { margin: 6px 0 0; font-size: 25px; font-weight: 600; letter-spacing: -0.015em; text-align: center; }
+    .hero .hint { margin: 20px 0 0; font-size: 15px; color: #8b93a5; }
+
+    .chips { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    .chip {
+      display: flex; align-items: center; gap: 12px;
+      padding: 15px 22px; border-radius: var(--r-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.018);
+      color: #c9cfda; font-size: 14.5px;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+    .chip:hover { border-color: rgba(139, 92, 246, 0.45); background: rgba(109, 93, 246, 0.08); transform: translateY(-1px); }
+
+    /* Conversation & Tool Activity Panel */
+    .log-panel {
+      margin-top: 24px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 380px;
+    }
+    .log-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); padding-bottom: 14px; margin: 0;
+    }
+    .log-header h3 { margin: 0; font-size: 18.5px; font-weight: 600; }
+    .clear-btn { font-size: 13.5px; color: #8b93a5; cursor: pointer; transition: color 0.2s; }
+    .clear-btn:hover { color: #fff; }
+    .transcript-box {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      padding-right: 8px; font-size: 14.5px;
+    }
+    .transcript-box::-webkit-scrollbar { width: 6px; }
+    .transcript-box::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+    
+    .message {
+      padding: 12px 16px; border-radius: 14px; max-width: 85%; line-height: 1.5;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .user-msg {
+      background: #1e293b; color: #f1f5f9; align-self: flex-end;
+      border-bottom-right-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ai-msg {
+      background: linear-gradient(135deg, rgba(109, 93, 246, 0.18), rgba(139, 92, 246, 0.08));
+      color: #e0e7ff; align-self: flex-start;
+      border-bottom-left-radius: 4px; border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .system-msg {
+      align-self: center; color: #64748b; font-size: 13px; font-style: italic;
+      background: rgba(255, 255, 255, 0.02); padding: 6px 14px; border-radius: 999px;
+    }
+    .tool-card {
+      align-self: center; background: rgba(34, 197, 94, 0.08);
+      border: 1px dashed rgba(34, 197, 94, 0.4); color: #4ade80;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px; border-radius: 12px; padding: 12px 16px; width: 92%;
+      white-space: pre-wrap; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Lower grid */
+    .grid { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; }
+    .panel { padding: 26px 28px 30px; display: flex; flex-direction: column; }
+    .panel h3 { margin: 0 0 22px; font-size: 18.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .panel-head h3 { margin-bottom: 0; }
+    .link { color: #7c8dff; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+    .link:hover { text-decoration: underline; color: #a5b4fc; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .action {
+      flex: 1; min-width: 110px; padding: 18px 12px 14px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--card-2);
+      display: flex; flex-direction: column; align-items: center; gap: 13px;
+      font-size: 13px; font-weight: 500;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+    .action:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.4); background: #131a2e; box-shadow: 0 10px 25px -10px rgba(109, 93, 246, 0.4); }
+
+    .events { display: flex; flex-direction: column; gap: 12px; }
+    .event {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 18px 20px; border-radius: var(--r-md);
+      background: var(--card-2); border: 1px solid var(--line-soft);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .event:hover { border-color: rgba(255, 255, 255, 0.15); transform: translateX(4px); }
+    .event .dot { margin-top: 6px; }
+    .event .title { font-size: 15px; font-weight: 600; color: #f8fafc; }
+    .event .when { font-size: 13px; color: #8b93a5; margin-top: 5px; }
+
+    .footer { margin-top: 30px; display: flex; justify-content: center; }
+    .footer-pill {
+      display: flex; align-items: center; gap: 12px;
+      padding: 15px 32px; border-radius: 999px;
+      border: 1px solid var(--line-soft); background: var(--card);
+      font-size: 14.5px; color: #c2c8d4;
+    }
+    .footer-pill .sep { color: #4b5162; margin: 0 4px; }
+
+
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(4, 6, 15, 0.85); backdrop-filter: blur(12px);
+      display: grid; place-items: center; z-index: 1000; opacity: 1; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.hidden { opacity: 0; pointer-events: none; }
+    .modal-card {
+      background: #0d1424; border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 24px; padding: 36px; width: min(460px, 92%);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(109, 93, 246, 0.2);
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .modal-card h3 { margin: 0; font-size: 22px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .modal-card p { margin: 0; font-size: 14.5px; color: #9aa3b2; line-height: 1.5; }
+    .input-group { display: flex; flex-direction: column; gap: 8px; }
+    .input-group label { font-size: 13px; font-weight: 600; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.05em; }
+    .api-input {
+      width: 100%; padding: 14px 16px; border-radius: 12px;
+      background: #050814; border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff; font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .api-input:focus { border-color: var(--glow); box-shadow: 0 0 16px rgba(139, 92, 246, 0.3); }
+    .btn-primary {
+      padding: 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #6d5df6, #8b5cf6);
+      color: #fff; font-size: 16px; font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px -5px rgba(109, 93, 246, 0.6);
+      transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -5px rgba(109, 93, 246, 0.8); }
+    .modal-close { position: absolute; top: 20px; right: 20px; color: #6b7280; font-size: 24px; cursor: pointer; }
+    .modal-close:hover { color: #fff; }
+
+    :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 8px; }
+
+    @media (max-width: 1120px) {
+      .grid { grid-template-columns: 1fr; }
+      .main { padding: 32px 28px; }
+    }
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════ Setup / Settings Modal ══════════════ -->
+  <div id="setupModal" class="modal-overlay hidden">
+    <div class="modal-card" style="position: relative;">
+      <button class="modal-close" id="closeModalBtn" aria-label="Close modal">×</button>
+      <h3>
+        <svg width="28" height="28" viewBox="0 0 34 34" fill="none">
+          <rect x="1" y="12" width="4" height="10" rx="2" fill="#8b5cf6" />
+          <rect x="8" y="6" width="4" height="22" rx="2" fill="#8b5cf6" />
+          <rect x="15" y="1" width="4" height="32" rx="2" fill="#8b5cf6" />
+          <rect x="22" y="7" width="4" height="20" rx="2" fill="#8b5cf6" />
+          <rect x="29" y="13" width="4" height="8" rx="2" fill="#8b5cf6" />
+        </svg>
+        Gemini Live Connection
+      </h3>
+      <p>Connect your Gemini API Key to enable real-time bidirectional voice calling and automated Google Calendar booking.</p>
+      <div class="input-group">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" class="api-input" placeholder="AIzaSy...">
+      </div>
+      <div class="input-group">
+        <label for="modelSelect">Gemini Live Model</label>
+        <select id="modelSelect" class="api-input" style="cursor: pointer;">
+          <option value="models/gemini-3.1-flash-live-preview">Gemini 3.1</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="versionSelect">API Version</label>
+        <select id="versionSelect" class="api-input" style="cursor: pointer;">
+          <option value="v1alpha">V1 Alpha</option>
+        </select>
+      </div>
+
+      <button id="connectBtn" class="btn-primary">Connect to Voice Agent</button>
+
+
+      <div style="font-size: 12.5px; color: #64748b; text-align: center;">
+        Your key is stored securely in your browser's local storage.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ Calendar Key Modal ══════════════ -->
+  <div id="calendarKeyModal" class="modal-overlay hidden">
+    <div class="modal-card" style="position: relative;">
+      <button class="modal-close" id="closeCalModalBtn" aria-label="Close modal">×</button>
+      <h3>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+        Google Calendar Credentials
+      </h3>
+      <p style="margin-bottom: 12px; line-height: 1.5;">To connect your own Google Calendar account, create an OAuth 2.0 Client ID (Desktop app) in the Google Cloud Console and paste your credentials below.</p>
+      <div style="margin-bottom: 18px; padding: 12px 14px; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;">
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="link" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: #c4b5fd; text-decoration: none;">👉 Open Google Cloud Credentials Setup ↗</a>
+      </div>
+      <div class="input-group">
+        <label for="clientIdInput">Google Client ID</label>
+        <input type="text" id="clientIdInput" class="api-input" placeholder="e.g. 123456789-abc.apps.googleusercontent.com">
+      </div>
+      <div class="input-group">
+        <label for="clientSecretInput">Google Client Secret</label>
+        <input type="password" id="clientSecretInput" class="api-input" placeholder="e.g. GOCSPX-...">
+      </div>
+      <button id="saveCalKeyBtn" class="btn-primary" style="margin-top: 10px;">Save Calendar Key</button>
+      <div style="font-size: 12.5px; color: #64748b; text-align: center; margin-top: 14px;">
+        Your credentials are stored securely in your browser's local storage.
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- ══════════════ Sidebar ══════════════ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="1" y="12" width="4" height="10" rx="2" fill="url(#logoGrad)" />
+          <rect x="8" y="6" width="4" height="22" rx="2" fill="url(#logoGrad)" />
+          <rect x="15" y="1" width="4" height="32" rx="2" fill="url(#logoGrad)" />
+          <rect x="22" y="7" width="4" height="20" rx="2" fill="url(#logoGrad)" />
+          <rect x="29" y="13" width="4" height="8" rx="2" fill="url(#logoGrad)" />
+        </svg>
+        <div>
+          <h1>NovaVoice</h1>
+          <p>AI Voice Agent</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <a class="nav-item" href="#" aria-current="page" id="navHome">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+          Home
+        </a>
+        <a class="nav-item" href="#" id="navCalendarKey">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+          Calender Key
+        </a>
+        <a class="nav-item" href="#" id="navSettings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 10.5 H21 L22.5 12.5 L20 17 L18.5 13.5 L17 17 L15.5 13.5 L14 17 L12.5 13.5 H10.2 A4.5 4.5 0 1 1 10.2 10.5 Z" /><circle cx="6" cy="12" r="1.4" /></svg>
+          Api Key
+        </a>
+
+
+        <a class="nav-item" href="#log-section" id="navHistory">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></svg>
+          History
+        </a>
+      </nav>
+
+
+      <div class="sidebar-foot">
+        <button class="account" id="accountBtn">
+          <div class="account-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /><text id="calendarIconDate" x="12" y="18" font-size="6.5" fill="currentColor" stroke="none" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600">25</text></svg>
+          </div>
+          <div class="account-info">
+            <span class="label">Google Calendar</span>
+            <span class="mail">swapnilbansal90@gmail.com</span>
+          </div>
+
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+
+        <div class="divider" style="margin: 14px 0;"></div>
+
+        <div class="eyebrow">Status</div>
+        <div>
+          <div class="status-row" id="connStatusRow"><span class="icon-wrap"><span class="dot" id="connDot"></span></span> <span id="connText">Disconnected</span></div>
+          <div class="status-row muted" style="margin-top: 4px;">
+            <span class="icon-wrap"><svg width="18" height="18" viewBox="0 0 28 28" fill="none" aria-hidden="true"><defs><linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4E75FF" /><stop offset="48%" stop-color="#9A51FF" /><stop offset="100%" stop-color="#D96570" /></linearGradient></defs><path d="M14 0C14 7.73199 7.73199 14 0 14C7.73199 14 14 20.268 14 28C14 20.268 20.268 14 28 14C20.268 14 14 7.73199 14 0Z" fill="url(#geminiGrad)"/></svg></span>
+            <span id="apiStatusText" style="color: #e2e8f0;">Gemini API Ready</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══════════════ Main ══════════════ -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2 class="greeting" id="greetingTitle">Hello <span class="wave-emoji">👋</span></h2>
+          <p class="subgreet">How can I help you today?</p>
+        </div>
+      </div>
+
+      <section class="card hero">
+        <div class="orb-stage">
+          <div class="waves" aria-hidden="true">
+            <svg viewBox="0 0 1180 220" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="wg1" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#4f46e5" stop-opacity="0" />
+                  <stop offset="35%" stop-color="#6d5df6" stop-opacity="0.7" />
+                  <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#4f46e5" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="wg2" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0" />
+                  <stop offset="50%" stop-color="#6366f1" stop-opacity="0.6" />
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g stroke="url(#wg1)" stroke-width="1.6" id="waveGroup1">
+                <path class="wave-path" d="M-200,110 q50,-34 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0" />
+                <path class="wave-path w2" d="M-200,110 q50,15 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0" />
+              </g>
+              <g stroke="url(#wg2)" stroke-width="1.3" id="waveGroup2">
+                <path class="wave-path w3" d="M-200,110 q50,-29 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0" />
+                <path class="wave-path w4" d="M-200,110 q25,10 50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0" />
+              </g>
+            </svg>
+          </div>
+
+          <button class="orb" id="orb" data-state="idle" aria-label="Start talking">
+            <span class="orb-inner">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" aria-hidden="true" id="orbIcon">
+                <rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="#fff" />
+                <path d="M5.5 11.2a6.5 6.5 0 0 0 13 0" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+                <path d="M12 17.7V21" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <h2 id="orbLabel">Tap the mic and start talking</h2>
+        <p class="hint">Try saying something like:</p>
+
+        <div class="chips">
+          <button class="chip" data-prompt="What's on my calendar tomorrow?">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+            What's on my calendar tomorrow?
+          </button>
+          <button class="chip" data-prompt="Schedule a meeting with Aman tomorrow at 5 PM">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></svg>
+            Schedule a meeting with Aman tomorrow at 5 PM
+          </button>
+          <button class="chip" data-prompt="What's my next event?">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M7 9h10M7 13h6" /></svg>
+            What's my next event?
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════════ Live Conversation & Tool Activity Log ══════════════ -->
+      <section class="card log-panel" id="log-section">
+        <div class="log-header">
+          <h3>Live Conversation & Tool Log</h3>
+          <span class="clear-btn" id="clearLogBtn">Clear History</span>
+        </div>
+        <div class="transcript-box" id="transcript">
+          <div class="message system-msg">Agent ready. Connect your Gemini API key and tap the mic orb above to begin speaking.</div>
+        </div>
+      </section>
+
+      <!-- ══════════════ Lower Grid: Quick Actions & Upcoming Events ══════════════ -->
+      <div class="grid" id="calendar-section">
+        <section class="card panel">
+          <h3>Quick Actions</h3>
+          <div class="actions">
+            <button class="action" id="actionViewCal">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /><text id="quickCalIconDate" x="12" y="18" font-size="6" fill="#a78bfa" stroke="none" text-anchor="middle" font-family="Inter, sans-serif"></text></svg>
+              View Calendar
+            </button>
+
+            <button class="action" id="actionSchedule">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></svg>
+              Schedule Event
+            </button>
+            <button class="action" id="actionUpcoming">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></svg>
+              Upcoming Events
+            </button>
+            <button class="action" id="actionPrefs">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h6M14 7h6M4 17h10M18 17h2" /><circle cx="12" cy="7" r="2.2" /><circle cx="16" cy="17" r="2.2" /></svg>
+              Preferences
+            </button>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h3>Upcoming Events</h3>
+            <a class="link" id="refreshEventsBtn">Refresh List</a>
+          </div>
+          <div class="events" id="eventsContainer">
+            <div class="event">
+              <span class="dot blue"></span>
+              <div>
+                <div class="title">Team Standup</div>
+                <div class="when">Tomorrow, 10:00 AM – 10:30 AM</div>
+              </div>
+            </div>
+          </div>
+        </section>
+    </main>
+  </div>
+
+  <p class="sr-only" aria-live="polite" id="live"></p>
+
+  <script>
+    // ══════════════ STATE & REFERENCES ══════════════
+    const UI = {
+      setupModal: document.getElementById('setupModal'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      modelSelect: document.getElementById('modelSelect'),
+      versionSelect: document.getElementById('versionSelect'),
+      connectBtn: document.getElementById('connectBtn'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      topSettingsBtn: document.getElementById('topSettingsBtn'),
+      navSettings: document.getElementById('navSettings'),
+      actionPrefs: document.getElementById('actionPrefs'),
+      orb: document.getElementById('orb'),
+      orbLabel: document.getElementById('orbLabel'),
+      transcript: document.getElementById('transcript'),
+      clearLogBtn: document.getElementById('clearLogBtn'),
+      connDot: document.getElementById('connDot'),
+      connText: document.getElementById('connText'),
+      apiStatusText: document.getElementById('apiStatusText'),
+      eventsContainer: document.getElementById('eventsContainer'),
+      refreshEventsBtn: document.getElementById('refreshEventsBtn'),
+      actionViewCal: document.getElementById('actionViewCal'),
+      actionUpcoming: document.getElementById('actionUpcoming'),
+      actionSchedule: document.getElementById('actionSchedule'),
+      waveGroup1: document.getElementById('waveGroup1'),
+      waveGroup2: document.getElementById('waveGroup2')
+    };
+
+    let isCallActive = false;
+    let isSetupComplete = false;
+    let ws = null;
+
+    let audioContext = null;
+    let mediaStream = null;
+    let scriptProcessor = null;
+    let nextPlayTime = 0;
+
+    let activeBubble = null;
+    let activeRole = null;
+    let activeSources = [];
+
+    // Visualizer Nodes
+    let micAnalyser = null;
+    let aiAnalyser = null;
+    let visualizerId = null;
+
+    // Load saved API Key, Model & Version on startup
+    const savedKey = localStorage.getItem('GEMINI_API_KEY') || '';
+    const savedModel = localStorage.getItem('GEMINI_MODEL') || 'models/gemini-3.1-flash-live-preview';
+    const savedVersion = localStorage.getItem('GEMINI_VERSION') || 'v1alpha';
+    if (UI.modelSelect) UI.modelSelect.value = savedModel;
+    if (UI.versionSelect) UI.versionSelect.value = savedVersion;
+
+
+    if (savedKey) {
+      UI.apiKeyInput.value = savedKey;
+      updateConnectionStatus(true);
+    } else {
+      updateConnectionStatus(false);
+    }
+
+    // Set dynamic time-of-day greeting (without name)
+    const hour = new Date().getHours();
+    const greetingEl = document.getElementById('greetingTitle');
+    if (greetingEl) {
+      let greetText = "Hello Night Owl";
+      if (hour >= 5 && hour < 12) {
+        greetText = "Good Morning";
+      } else if (hour >= 12 && hour < 17) {
+        greetText = "Good Afternoon";
+      } else if (hour >= 17 && hour < 21) {
+        greetText = "Good Evening";
+      }
+      greetingEl.innerHTML = `${greetText} <span class="wave-emoji">👋</span>`;
+    }
+
+    // Set current date inside calendar icons
+    const currentDay = new Date().getDate();
+    const calendarIconDateEl = document.getElementById('calendarIconDate');
+    if (calendarIconDateEl) calendarIconDateEl.textContent = currentDay;
+    const quickCalIconDateEl = document.getElementById('quickCalIconDate');
+    if (quickCalIconDateEl) quickCalIconDateEl.textContent = currentDay;
+
+    // Initial event fetch
+    fetchUpcomingEvents();
+
+
+
+    // ══════════════ MODAL / SETTINGS LOGIC ══════════════
+    function openModal() {
+      UI.setupModal.classList.remove('hidden');
+      UI.apiKeyInput.focus();
+    }
+    function closeModal() {
+      UI.setupModal.classList.add('hidden');
+    }
+    if (UI.topSettingsBtn) UI.topSettingsBtn.addEventListener('click', openModal);
+    if (UI.navSettings) UI.navSettings.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+    if (UI.actionPrefs) UI.actionPrefs.addEventListener('click', openModal);
+    if (UI.closeModalBtn) UI.closeModalBtn.addEventListener('click', closeModal);
+
+    if (UI.connectBtn) UI.connectBtn.addEventListener('click', () => {
+
+      let key = UI.apiKeyInput.value.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/^["']|["']$/g, '').trim();
+      const model = UI.modelSelect ? UI.modelSelect.value : 'models/gemini-3.1-flash-live-preview';
+      const version = UI.versionSelect ? UI.versionSelect.value : 'v1alpha';
+      if (!key) {
+
+        alert("Please enter a valid Gemini API Key.");
+        return;
+      }
+      if (!key.startsWith("AIza")) {
+        alert("⚠️ Warning: Standard Google AI Studio keys start with 'AIza'. Make sure you are not using an OAuth Client ID or Client Secret!");
+      }
+      localStorage.setItem('GEMINI_API_KEY', key);
+      localStorage.setItem('GEMINI_MODEL', model);
+      localStorage.setItem('GEMINI_VERSION', version);
+      updateConnectionStatus(true);
+      closeModal();
+      addMessage(`✅ Settings saved (Model: ${model} | API: ${version}). Pre-connecting to AI Model now...`, "system-msg");
+      connectToGeminiAPI(key);
+    });
+
+    const calendarKeyModalEl = document.getElementById('calendarKeyModal');
+    const navCalendarKeyEl = document.getElementById('navCalendarKey');
+    const closeCalModalBtnEl = document.getElementById('closeCalModalBtn');
+    const saveCalKeyBtnEl = document.getElementById('saveCalKeyBtn');
+    const clientIdInputEl = document.getElementById('clientIdInput');
+    const clientSecretInputEl = document.getElementById('clientSecretInput');
+
+    function openCalModal() {
+      if (clientIdInputEl) clientIdInputEl.value = localStorage.getItem('GOOGLE_CLIENT_ID') || '';
+      if (clientSecretInputEl) clientSecretInputEl.value = localStorage.getItem('GOOGLE_CLIENT_SECRET') || '';
+      if (calendarKeyModalEl) calendarKeyModalEl.classList.remove('hidden');
+    }
+    function closeCalModal() {
+      if (calendarKeyModalEl) calendarKeyModalEl.classList.add('hidden');
+    }
+
+    if (navCalendarKeyEl) navCalendarKeyEl.addEventListener('click', (e) => { e.preventDefault(); openCalModal(); });
+    if (closeCalModalBtnEl) closeCalModalBtnEl.addEventListener('click', closeCalModal);
+    if (saveCalKeyBtnEl) {
+      saveCalKeyBtnEl.addEventListener('click', async () => {
+        const cId = clientIdInputEl ? clientIdInputEl.value.trim() : '';
+        const cSec = clientSecretInputEl ? clientSecretInputEl.value.trim() : '';
+        if (!cId || !cSec) {
+          alert("Please enter both Google Client ID and Client Secret.");
+          return;
+        }
+        localStorage.setItem('GOOGLE_CLIENT_ID', cId);
+        localStorage.setItem('GOOGLE_CLIENT_SECRET', cSec);
+        closeCalModal();
+        addMessage("⏳ Sending credentials to Python backend and generating OAuth consent URL...", "system-msg");
+        try {
+          const resp = await fetch('http://127.0.0.1:5000/api/save_credentials', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_id: cId, client_secret: cSec })
+          });
+          const resData = await resp.json();
+          if (resData.status === 'success' && resData.auth_url) {
+            addMessage("✅ Credentials saved! Opening Google Calendar authorization window now. Please grant access.", "system-msg");
+            window.open(resData.auth_url, '_blank');
+            const savedApiKey = localStorage.getItem('GEMINI_API_KEY');
+            if (savedApiKey) connectToGeminiAPI(savedApiKey);
+          } else {
+            addMessage("❌ Error saving credentials: " + (resData.message || "Unknown error"), "system-msg");
+          }
+        } catch (err) {
+          addMessage("⚠️ Could not connect to local Python API server on port 5000. Please make sure api_server.py is running!", "system-msg");
+        }
+      });
+    }
+
+
+
+    function updateConnectionStatus(isConnected) {
+      const sDot = document.getElementById('settingsDot');
+      if (isConnected) {
+        UI.connDot.className = "dot green";
+        UI.connText.innerText = "Google Calendar";
+        UI.apiStatusText.innerText = "Gemini API Ready";
+        if (sDot) sDot.style.background = "#22c55e";
+      } else {
+        UI.connDot.className = "dot yellow";
+        UI.connText.innerText = "Key Needed";
+        UI.apiStatusText.innerText = "Configure API Key";
+        if (sDot) sDot.style.background = "#f59e0b";
+      }
+    }
+
+    // ══════════════ ORB & VOICE SESSION LOGIC ══════════════
+    UI.orb.addEventListener('click', async () => {
+      const key = localStorage.getItem('GEMINI_API_KEY') || UI.apiKeyInput.value.trim();
+      if (!key) {
+        openModal();
+        return;
+      }
+
+      isCallActive = !isCallActive;
+
+      if (isCallActive) {
+        startVoiceSession(key);
+      } else {
+        stopVoiceSession();
+      }
+    });
+
+    async function connectToGeminiAPI(key) {
+      if (!key) return;
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+      isSetupComplete = false;
+      const selectedVersion = localStorage.getItem('GEMINI_VERSION') || "v1alpha";
+      const cleanKey = key.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/^["']|["']$/g, '').trim();
+      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${selectedVersion}.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cleanKey)}`;
+      
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch(e) {
+        console.error("WebSocket creation error:", e);
+        return;
+      }
+
+      ws.onopen = async () => {
+        updateConnectionStatus(true);
+        UI.connText.innerText = "Ready to Talk";
+        const currentDate = new Date().toString();
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const selectedModel = localStorage.getItem('GEMINI_MODEL') || "models/gemini-3.1-flash-live-preview";
+        const systemPrompt = `You are Charon, NovaVoice's ultra-responsive AI Voice Assistant for Google Calendar.
+        CRITICAL CONTEXT: The current date and time is ${currentDate}. The user is in the ${timeZone} timezone.
+        CRITICAL LATENCY RULE: Respond IMMEDIATELY and concisely. Keep your initial greeting and responses direct without filler words for instant audio playback.
+        MEETING CONFLICT RULE: If book_meeting or check_availability returns a CONFLICT or busy status with suggested free time slots, inform the user immediately that they are busy at the requested time, state the name of the clashing meeting, and warmly suggest the alternative free time slots provided in the tool result.
+        BOOKING RULE: When booking a meeting, ask for the meeting title/name and date/time. Do NOT ask for a guest email address; email is strictly optional and should only be recorded if the user volunteers it unprompted.
+        Always speak naturally, concisely, and warmly. If the user asks about their calendar, wants to schedule a meeting, or wants to delete/cancel a meeting, use the available tools (check_availability, book_meeting, delete_meeting). Always format dates strictly to ISO 8601 offset to the user's timezone.`;
+
+        addMessage(`🔗 Pre-connected to ${selectedModel}. Tap mic anytime to talk!`, "system-msg");
+
+        ws.send(JSON.stringify({
+          setup: {
+            model: selectedModel,
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Charon" } } }
+            },
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            tools: [{
+              functionDeclarations: [
+                {
+                  name: "check_availability",
+                  description: "Checks the user's calendar for busy slots on a given day.",
+                  parameters: {
+                    type: "OBJECT",
+                    properties: {
+                      date: { type: "STRING", description: "ISO 8601 date to check (e.g., 2026-05-26T00:00:00+05:30)" }
+                    },
+                    required: ["date"]
+                  }
+                },
+                {
+                  name: "book_meeting",
+                  description: "Schedules a meeting on the calendar.",
+                  parameters: {
+                    type: "OBJECT",
+                    properties: {
+                      title: { type: "STRING", description: "The actual title or name of the meeting (e.g., Project Review, Lunch with Aman)" },
+                      date_time: { type: "STRING", description: "ISO 8601 date and time (e.g., 2026-05-26T09:00:00+05:30)" },
+                      guest_name: { type: "STRING", description: "Name of the guest or person meeting with" },
+                      guest_email: { type: "STRING", description: "Optional guest email address if provided by user" }
+                    },
+                    required: ["title", "date_time"]
+                  }
+                },
+
+                {
+                  name: "delete_meeting",
+                  description: "Deletes or cancels an existing meeting from Google Calendar.",
+                  parameters: {
+                    type: "OBJECT",
+                    properties: {
+                      title: { type: "STRING", description: "Title or summary of the meeting to delete" },
+                      date_time: { type: "STRING", description: "Optional ISO 8601 date/time of the meeting" },
+                      event_id: { type: "STRING", description: "Optional exact event ID of the meeting" }
+                    },
+                    required: ["title"]
+                  }
+                }
+              ]
+            }]
+          }
+        }));
+      };
+
+      ws.onmessage = async (event) => {
+        const msg = JSON.parse(await (event.data.text ? event.data.text() : event.data));
+
+        if (msg.setupComplete) {
+          isSetupComplete = true;
+          UI.orbLabel.innerText = "Ready — tap mic to talk!";
+          console.log("✅ Gemini Live API Setup Complete. Audio streaming enabled.");
+          return;
+        }
+
+        // Tool execution from Gemini Live API
+        if (msg.toolCall) {
+          UI.orb.setAttribute('data-state', 'thinking');
+          UI.orbLabel.innerText = "Checking Calendar...";
+
+          const functionCalls = msg.toolCall.functionCalls;
+          const responses = [];
+
+          for (const call of functionCalls) {
+            const args = call.args;
+            console.log("🎯 Tool Triggered:", call.name, args);
+
+            let endpoint = "";
+            let visualOutput = "";
+
+            if (call.name === "book_meeting") {
+              endpoint = "http://127.0.0.1:5000/api/book_meeting";
+              visualOutput = `📅 Tool Call: book_meeting()\n  ├── Title: ${args.title}\n  ├── Time: ${args.date_time}\n  └── Guest: ${args.guest_name || args.guest_email || 'N/A'}`;
+            } else if (call.name === "check_availability") {
+              endpoint = "http://127.0.0.1:5000/api/check_availability";
+              visualOutput = `🔍 Tool Call: check_availability()\n  └── Date: ${args.date}`;
+            } else if (call.name === "delete_meeting") {
+              endpoint = "http://127.0.0.1:5000/api/delete_meeting";
+              visualOutput = `🗑️ Tool Call: delete_meeting()\n  └── Title: ${args.title}`;
+            }
+
+            addToolCard(visualOutput);
+
+            try {
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(args)
+              });
+              const data = await res.json();
+              console.log("📥 Tool Response Data:", data);
+              responses.push({
+                response: { output: data.result || "Action completed successfully." },
+                id: call.id
+              });
+              fetchUpcomingEvents();
+            } catch (err) {
+              console.error("❌ Tool execution error:", err);
+              responses.push({
+                response: { output: "Error: Could not reach local API bridge on port 5000." },
+                id: call.id
+              });
+            }
+          }
+
+          ws.send(JSON.stringify({
+            toolResponse: { functionResponses: responses }
+          }));
+        }
+
+        if (msg.serverContent) {
+          const content = msg.serverContent;
+          if (content.interrupted) {
+            if (audioContext && audioContext.state === 'running') {
+              nextPlayTime = audioContext.currentTime;
+            }
+            activeBubble = null;
+          }
+
+          if (content.inputTranscription && content.inputTranscription.text) {
+            addMessage(content.inputTranscription.text + " ", 'user-msg', true);
+          }
+
+          if (content.outputTranscription && content.outputTranscription.text) {
+            UI.orb.setAttribute('data-state', 'speaking');
+            UI.orbLabel.innerText = "Speaking — talk any time to interrupt";
+            addMessage(content.outputTranscription.text, 'ai-msg', true);
+          }
+
+          if (content.modelTurn) {
+            for (const part of content.modelTurn.parts) {
+              if (part.inlineData) {
+                playAudioBase64(part.inlineData.data);
+              }
+            }
+          }
+
+          if (content.turnComplete) {
+            if (isCallActive) {
+              UI.orb.setAttribute('data-state', 'listening');
+              UI.orbLabel.innerText = "Listening...";
+            } else {
+              UI.orbLabel.innerText = "Ready — tap mic to talk!";
+            }
+            activeBubble = null;
+          }
+        }
+      };
+
+      ws.onerror = (e) => {
+        console.error("WebSocket error:", e);
+        addMessage("⚠️ Connection error with Gemini Live API.", "system-msg");
+        if (isCallActive) stopVoiceSession();
+      };
+
+      ws.onclose = (event) => {
+        console.warn("WebSocket closed:", event);
+        if (event.code !== 1000 && event.code !== 1005 && isCallActive) {
+          addMessage(`❌ Connection closed (Code: ${event.code}${event.reason ? ' - ' + event.reason : ''}).`, "system-msg");
+        }
+        if (isCallActive) stopVoiceSession();
+      };
+    }
+
+    async function startVoiceSession(key) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        addMessage("⏳ Connecting to Gemini Live API...", "system-msg");
+        await connectToGeminiAPI(key);
+        let attempts = 0;
+        while (!isSetupComplete && attempts < 20 && ws && ws.readyState === WebSocket.OPEN) {
+          await new Promise(r => setTimeout(r, 150));
+          attempts++;
+        }
+      }
+
+      UI.orb.setAttribute('data-state', 'listening');
+      UI.orbLabel.innerText = "Connecting Mic...";
+      addMessage("🎙️ Requesting microphone access...", "system-msg");
+      updateConnectionStatus(true);
+      UI.connDot.className = "dot purple";
+      UI.connText.innerText = "Live Call";
+
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+        nextPlayTime = audioContext.currentTime;
+
+        micAnalyser = audioContext.createAnalyser();
+        aiAnalyser = audioContext.createAnalyser();
+        micAnalyser.fftSize = 256;
+        aiAnalyser.fftSize = 256;
+        startVisualizer();
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true }
+        });
+
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        source.connect(micAnalyser);
+
+        scriptProcessor = audioContext.createScriptProcessor(2048, 1, 1);
+        scriptProcessor.onaudioprocess = (e) => {
+          if (ws && ws.readyState === WebSocket.OPEN && isCallActive && isSetupComplete) {
+            const float32Data = e.inputBuffer.getChannelData(0);
+            ws.send(JSON.stringify({
+              realtimeInput: {
+                audio: { mimeType: "audio/pcm;rate=16000", data: float32ToBase64(float32Data) }
+              }
+            }));
+          }
+        };
+
+        source.connect(scriptProcessor);
+        scriptProcessor.connect(audioContext.destination);
+
+        UI.orbLabel.innerText = "Listening...";
+        addMessage("🎙️ Microphone active! Start talking now.", "system-msg");
+      } catch (err) {
+        console.error("Audio access error:", err);
+        addMessage("❌ Could not access microphone. Please check browser permissions.", "system-msg");
+        stopVoiceSession();
+      }
+    }
+
+    function stopVoiceSession() {
+      isCallActive = false;
+      UI.orb.setAttribute('data-state', 'idle');
+      UI.orbLabel.innerText = "Ready — tap mic to talk!";
+      updateConnectionStatus(Boolean(localStorage.getItem('GEMINI_API_KEY')));
+      if (UI.connText.innerText === "Live Call") UI.connText.innerText = "Ready to Talk";
+      addMessage("⏹️ Microphone muted. Connection to Gemini is still active and ready.", "system-msg");
+
+      if (visualizerId) cancelAnimationFrame(visualizerId);
+      UI.orb.style.transform = 'none';
+      if (UI.waveGroup1) UI.waveGroup1.style.transform = 'none';
+      if (UI.waveGroup2) UI.waveGroup2.style.transform = 'none';
+
+      if (scriptProcessor) scriptProcessor.disconnect();
+      if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+      if (audioContext) audioContext.close();
+    }
+
+    // ══════════════ AUDIO PLAYBACK & VISUALIZER ══════════════
+    function playAudioBase64(base64) {
+      if (!audioContext) return;
+      let binary = atob(base64);
+      let buffer = new ArrayBuffer(binary.length);
+      let view = new DataView(buffer);
+      for (let i = 0; i < binary.length; i++) { view.setUint8(i, binary.charCodeAt(i)); }
+
+      const int16Array = new Int16Array(buffer);
+      const audioBuffer = audioContext.createBuffer(1, int16Array.length, 24000);
+      const channelData = audioBuffer.getChannelData(0);
+      for (let i = 0; i < int16Array.length; i++) { channelData[i] = int16Array[i] / 32768.0; }
+
+      const source = audioContext.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(aiAnalyser);
+      aiAnalyser.connect(audioContext.destination);
+
+      const startTime = Math.max(audioContext.currentTime, nextPlayTime);
+      source.start(startTime);
+      nextPlayTime = startTime + audioBuffer.duration;
+
+      activeSources.push(source);
+      source.onended = () => { activeSources = activeSources.filter(s => s !== source); };
+    }
+
+    function startVisualizer() {
+      const micData = new Uint8Array(micAnalyser.frequencyBinCount);
+      const aiData = new Uint8Array(aiAnalyser.frequencyBinCount);
+
+      function render() {
+        if (!isCallActive) return;
+        micAnalyser.getByteFrequencyData(micData);
+        aiAnalyser.getByteFrequencyData(aiData);
+
+        const micVol = micData.reduce((a, b) => a + b, 0) / micData.length;
+        const aiVol = aiData.reduce((a, b) => a + b, 0) / aiData.length;
+
+        // Dynamic scale factor for the orb
+        const maxVol = Math.max(micVol, aiVol);
+        const scale = 1 + (maxVol / 255) * 0.22;
+        UI.orb.style.transform = `scale(${scale})`;
+
+        // Wave responsiveness
+        const waveScaleY = 1 + (maxVol / 255) * 0.5;
+        if (UI.waveGroup1) UI.waveGroup1.style.transform = `scaleY(${waveScaleY})`;
+        if (UI.waveGroup2) UI.waveGroup2.style.transform = `scaleY(${waveScaleY * 0.8})`;
+
+        visualizerId = requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    function float32ToBase64(float32Array) {
+      let buffer = new ArrayBuffer(float32Array.length * 2);
+      let view = new DataView(buffer);
+      for (let i = 0; i < float32Array.length; i++) {
+        let s = Math.max(-1, Math.min(1, float32Array[i]));
+        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      let binary = '';
+      let bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.byteLength; i++) { binary += String.fromCharCode(bytes[i]); }
+      return btoa(binary);
+    }
+
+    // ══════════════ TRANSCRIPT & LOG HELPERS ══════════════
+    function addMessage(text, typeClass, isChunk = false) {
+      if (isChunk) {
+        if (activeBubble && activeRole === typeClass) {
+          activeBubble.innerText += text;
+          UI.transcript.scrollTop = UI.transcript.scrollHeight;
+          return;
+        }
+        activeBubble = document.createElement('div');
+        activeBubble.className = `message ${typeClass}`;
+        activeBubble.innerText = text;
+        UI.transcript.appendChild(activeBubble);
+        activeRole = typeClass;
+      } else {
+        const msg = document.createElement('div');
+        msg.className = `message ${typeClass}`;
+        msg.innerText = text;
+        UI.transcript.appendChild(msg);
+        activeBubble = null;
+        activeRole = null;
+      }
+      UI.transcript.scrollTop = UI.transcript.scrollHeight;
+    }
+
+    function addToolCard(text) {
+      const card = document.createElement('pre');
+      card.className = 'tool-card';
+      card.innerText = text;
+      UI.transcript.appendChild(card);
+      UI.transcript.scrollTop = UI.transcript.scrollHeight;
+      activeBubble = null;
+      activeRole = null;
+    }
+
+    if (UI.clearLogBtn) {
+      UI.clearLogBtn.addEventListener('click', () => {
+        UI.transcript.innerHTML = '<div class="message system-msg">Log cleared. Speak into the mic to start a new conversation.</div>';
+      });
+    }
+
+    const accountBtnEl = document.getElementById('accountBtn');
+    if (accountBtnEl) accountBtnEl.addEventListener('click', () => {
+      window.open('https://calendar.google.com', '_blank');
+    });
+
+    // ══════════════ PROMPT CHIPS & QUICK ACTIONS ══════════════
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const promptText = chip.getAttribute('data-prompt');
+        if (!isCallActive || !ws || ws.readyState !== WebSocket.OPEN) {
+          addMessage(`💬 Selected Prompt: "${promptText}". Please tap the mic orb above to connect first!`, 'system-msg');
+          const key = localStorage.getItem('GEMINI_API_KEY');
+          if (!key) openModal();
+          else if (UI.orb) UI.orb.click();
+          return;
+        }
+        addMessage(promptText, 'user-msg');
+        ws.send(JSON.stringify({
+          clientContent: {
+            turns: [{ role: "user", parts: [{ text: promptText }] }],
+            turnComplete: true
+          }
+        }));
+      });
+    });
+
+    if (UI.actionViewCal) {
+      UI.actionViewCal.addEventListener('click', () => {
+        fetchUpcomingEvents();
+        addMessage("📅 Refreshing Google Calendar events list from Python backend...", "system-msg");
+      });
+    }
+
+    if (UI.actionUpcoming) {
+      UI.actionUpcoming.addEventListener('click', () => {
+        fetchUpcomingEvents();
+        document.getElementById('calendar-section').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    if (UI.actionSchedule) {
+      UI.actionSchedule.addEventListener('click', () => {
+        if (!isCallActive) {
+          addMessage("💬 To schedule an event, tap the mic orb and say: 'Book a meeting with Aman tomorrow at 5 PM'", "system-msg");
+          if (UI.orb) UI.orb.click();
+        } else {
+          const promptText = "I want to schedule a new meeting on my calendar.";
+          addMessage(promptText, 'user-msg');
+          ws.send(JSON.stringify({
+            clientContent: {
+              turns: [{ role: "user", parts: [{ text: promptText }] }],
+              turnComplete: true
+            }
+          }));
+        }
+      });
+    }
+
+    // ══════════════ GOOGLE CALENDAR API INTEGRATION ══════════════
+    if (UI.refreshEventsBtn) UI.refreshEventsBtn.addEventListener('click', fetchUpcomingEvents);
+
+
+    async function fetchUpcomingEvents() {
+      try {
+        UI.refreshEventsBtn.innerText = "Loading...";
+        const res = await fetch('http://127.0.0.1:5000/api/upcoming_events');
+        if (!res.ok) throw new Error("API Server offline");
+        const data = await res.json();
+        renderEvents(data.events || []);
+      } catch (err) {
+        console.warn("Could not fetch upcoming events from Python API:", err);
+        renderEvents([
+          { title: "Team Standup (Demo)", when: "Tomorrow, 10:00 AM – 10:30 AM", status: "blue" },
+          { title: "Python API Bridge Offline", when: "Run 'python api_server.py' to sync live calendar", status: "yellow" }
+        ]);
+      } finally {
+        UI.refreshEventsBtn.innerText = "Refresh List";
+      }
+    }
+
+    async function deleteEventById(eventId, title) {
+      if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+      addMessage(`🗑️ Requesting deletion of "${title}" from Google Calendar...`, "system-msg");
+      try {
+        const res = await fetch('http://127.0.0.1:5000/api/delete_meeting', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_id: eventId, title: title })
+        });
+        const data = await res.json();
+        addMessage(`✅ ${data.result}`, "system-msg");
+        fetchUpcomingEvents();
+      } catch (err) {
+        addMessage(`❌ Failed to delete meeting: ${err.message}`, "system-msg");
+      }
+    }
+
+    function renderEvents(eventsList) {
+      UI.eventsContainer.innerHTML = '';
+      if (!eventsList || eventsList.length === 0) {
+        UI.eventsContainer.innerHTML = '<div class="event"><span class="dot green"></span><div><div class="title">No upcoming events</div><div class="when">Your schedule is completely clear!</div></div></div>';
+        return;
+      }
+      eventsList.forEach(ev => {
+        const div = document.createElement('div');
+        div.className = 'event';
+        div.style.display = 'flex';
+        div.style.justifyContent = 'space-between';
+        div.style.alignItems = 'center';
+        
+        const delBtnHtml = ev.id ? `<button onclick="deleteEventById('${ev.id}', '${ev.title.replace(/'/g, "\\'")}')" style="background:none; border:1px solid #ef4444; color:#ef4444; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:12px; margin-left:8px;" title="Delete Meeting">Delete</button>` : '';
+
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="dot ${ev.status || 'blue'}"></span>
+            <div>
+              <div class="title">${ev.title}</div>
+              <div class="when">${ev.when}</div>
+            </div>
+          </div>
+          ${delBtnHtml}
+        `;
+        UI.eventsContainer.appendChild(div);
+      });
+    }
+
+    // Auto Pre-connect on Load if API key exists
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('GEMINI_API_KEY');
+      if (savedKey) {
+        connectToGeminiAPI(savedKey);
+      }
+    });
+  </script>
+
+</body>
+
+</html>
