@@ -2,7 +2,9 @@
 
 > Talk to your calendar. Book meetings, check availability, and manage your schedule — all with your voice, powered by **Gemini Live API**.
 
-![NovaVoice Dashboard](screenshot.png)
+
+<img width="750" alt="NovaVoice dashboard" src="https://github.com/user-attachments/assets/26ac678e-2337-48a2-acc0-ff19a80c2d94" />
+
 
 ---
 
