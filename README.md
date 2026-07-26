@@ -147,7 +147,7 @@ NovaVoice/
 
 ## Acknowledgments
 
-This project builds on [coder-irwin/voice_ai_agents_using-Gemini_live_api](https://github.com/coder-irwin/voice_ai_agents_using-Gemini_live_api), which provided the Gemini Live WebSocket integration, the browser audio pipeline with barge-in, and the Flask calendar bridge. I extended it during the **Google Bootcamp at IIIT Delhi** and afterwards, adding:
+NovaVoice began from an existing open-source Gemini Live demo, which provided the WebSocket integration with the model, the browser audio pipeline with barge-in, and the Flask calendar bridge. I built it out during the **Google Bootcamp at IIIT Delhi** and extended it considerably afterwards, adding:
 - Pre-connection architecture for instant mic activation
 - Dynamic user-provided API keys & Calendar credentials from the UI
 - OAuth flow integration directly from the frontend
