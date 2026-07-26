@@ -105,7 +105,7 @@ python -m http.server 8000
 2. Click **Api Key** in the sidebar → paste your Gemini API Key → Save
 3. Click **Calender Key** in the sidebar → paste your Google Client ID & Client Secret → Save
 4. Authorize your Google Calendar in the popup window
-5. **Tap the mic orb and start talking!** 🎤
+5. **Tap the mic orb and start talking!** 
 
 ---
 
